@@ -1,0 +1,38 @@
+# claims-data-pipeline: local infrastructure
+# Start:  docker compose up -d
+# Stop:   docker compose down        (add -v to also delete the Postgres data)
+
+services:
+  kafka:
+    image: apache/kafka:latest        # single broker, KRaft mode (no ZooKeeper)
+    container_name: cdp-kafka
+    ports:
+      - "9092:9092"                   # your Python code connects to localhost:9092
+    # No "environment:" block on purpose: setting ANY KAFKA_ variable makes this
+    # image skip its built-in single-broker config. We create topics explicitly instead.
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+  postgres:
+    image: postgres:16
+    container_name: cdp-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: claims
+      POSTGRES_PASSWORD: claims       # local only; never commit real passwords
+      POSTGRES_DB: claims
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql:/docker-entrypoint-initdb.d   # runs sql/*.sql the FIRST time the database is created
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U claims -d claims"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
