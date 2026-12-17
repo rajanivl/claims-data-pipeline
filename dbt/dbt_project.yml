@@ -1,0 +1,17 @@
+# dbt project for claims-data-pipeline
+# Run from this folder:  dbt build --profiles-dir .
+name: claims_dbt
+version: "1.0.0"
+profile: claims_pipeline
+
+model-paths: ["models"]
+test-paths: ["tests"]
+
+models:
+  claims_dbt:
+    staging:
+      +materialized: view      # light cleanup, always up to date
+      +schema: staging
+    marts:
+      +materialized: table     # business-ready tables for analysts
+      +schema: marts

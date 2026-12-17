@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: dim_policy
+    description: "Policy dimension, SCD Type 2. Grain: one row per policy version."
+    columns:
+      - name: policy_key
+        description: "Surrogate key: one per policy version"
+        tests: [unique, not_null]
+      - name: policy_number
+        tests: [not_null]
+      - name: deductible
+        tests: [not_null]
+
+  - name: fact_claim
+    description: "One row per claim, joined to the policy version active when it was filed."
+    columns:
+      - name: claim_id
+        tests: [unique, not_null]
+      - name: current_status
+        tests:
+          - accepted_values:
+              values: ["Filed", "Assessed", "Approved", "Paid", "Closed"]
+      - name: policy_key
+        description: "Must point at a real policy version (referential integrity)"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_policy')
+              field: policy_key

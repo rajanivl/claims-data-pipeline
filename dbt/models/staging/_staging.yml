@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_claim_events
+    description: "Cleaned claim events. Grain: one row per event."
+    columns:
+      - name: event_id
+        tests: [unique, not_null]
+      - name: claim_id
+        tests: [not_null]
+      - name: status
+        tests:
+          - accepted_values:
+              values: ["Filed", "Assessed", "Approved", "Paid", "Closed"]
+      - name: claim_type
+        tests:
+          - accepted_values:
+              values: ["auto", "property", "injury"]
+
+  - name: stg_policies
+    description: "Cleaned daily policy snapshots. Grain: one row per policy per load_date."
+    columns:
+      - name: policy_number
+        tests: [not_null]
+      - name: load_date
+        tests: [not_null]

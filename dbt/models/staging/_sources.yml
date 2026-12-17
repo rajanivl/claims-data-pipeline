@@ -1,0 +1,19 @@
+version: 2
+
+# Sources = the raw (bronze) tables our Python loaders fill. dbt reads, never writes, these.
+sources:
+  - name: raw
+    schema: public
+    tables:
+      - name: raw_claim_events
+        description: "One row per claim lifecycle event, loaded from Kafka by pipeline/consumer.py"
+        loaded_at_field: received_at
+        freshness:                      # `dbt source freshness` warns if loading has stopped
+          warn_after: {count: 24, period: hour}
+          error_after: {count: 48, period: hour}
+        columns:
+          - name: event_id
+            tests: [unique, not_null]
+
+      - name: raw_policies
+        description: "One row per policy per daily snapshot file, loaded by pipeline/batch_loader.py"

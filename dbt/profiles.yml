@@ -1,0 +1,15 @@
+# Connection to the project's Postgres (docker compose).
+# The password comes from an environment variable, with the local default as fallback,
+# so no real password is ever written in this file.
+claims_pipeline:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: localhost
+      port: 5432
+      user: claims
+      password: "{{ env_var('DBT_PASSWORD', 'claims') }}"
+      dbname: claims
+      schema: analytics
+      threads: 4
